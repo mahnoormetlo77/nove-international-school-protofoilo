@@ -1,0 +1,189 @@
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowRight, BookOpen, GraduationCap, ShieldCheck, Trophy } from "lucide-react";
+
+import { Counter } from "@/components/site/Counter";
+import { NoticeList } from "@/components/site/NoticeList";
+import { SiteShell } from "@/components/site/SiteShell";
+import { Button } from "@/components/ui/button";
+import { IMAGES } from "@/lib/images";
+import { noticesQuery } from "@/lib/notices.query";
+import { SCHOOL } from "@/lib/school";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Nova International School — Admissions Open" },
+      {
+        name: "description",
+        content:
+          "Nova International School offers Nursery to Matric education with modern labs, a library, sports and an online portal for parents and students.",
+      },
+      { property: "og:title", content: "Nova International School — Admissions Open" },
+      {
+        property: "og:description",
+        content: "Nursery to Matric education with modern facilities and an online parent and student portal.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(noticesQuery(4)),
+  component: Home,
+  errorComponent: HomeError,
+  notFoundComponent: () => <p className="p-10 text-center">Page not found.</p>,
+});
+
+function HomeError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <p>The page could not load.</p>
+      <Button
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </Button>
+    </div>
+  );
+}
+
+const STATS = [
+  { value: 1200, suffix: "+", label: "Students" },
+  { value: 80, suffix: "+", label: "Teachers" },
+  { value: 45, suffix: "", label: "Classrooms" },
+  { value: 15, suffix: "", label: "Years of teaching" },
+];
+
+const HIGHLIGHTS = [
+  { icon: GraduationCap, title: "Nursery to Matric", text: "A complete journey from the first day of school to the board examination." },
+  { icon: BookOpen, title: "Strong academics", text: "Monthly tests, midterms and finals keep every student on track." },
+  { icon: Trophy, title: "Sports & activities", text: "Sports days, annual functions and clubs that build confidence." },
+  { icon: ShieldCheck, title: "Online portal", text: "Parents and students see attendance, results and fees any time." },
+];
+
+function Home() {
+  const { data: notices } = useSuspenseQuery(noticesQuery(4));
+  return (
+    <SiteShell>
+      <section className="relative isolate overflow-hidden">
+        <img
+          src={IMAGES.hero}
+          alt="The Nova International School campus at sunset"
+          fetchPriority="high"
+          className="absolute inset-0 -z-20 size-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy via-navy/85 to-navy/30" />
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:py-40">
+          <div className="max-w-2xl text-navy-foreground">
+            <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-gold/50 bg-navy/40 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+              Admissions open
+            </p>
+            <h1 className="animate-rise mt-6 text-4xl font-semibold leading-tight sm:text-6xl">
+              Welcome to <span className="text-gold">{SCHOOL.name}</span>
+            </h1>
+            <p className="animate-rise mt-5 max-w-xl text-lg text-navy-foreground/80">
+              {SCHOOL.tagline} A caring school where every child is known, challenged and prepared for
+              the future.
+            </p>
+            <div className="animate-rise mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-gradient-gold text-gold-foreground hover:opacity-90">
+                <Link to="/admissions">
+                  Apply for admission <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-navy-foreground/40 bg-transparent text-navy-foreground hover:bg-white/10 hover:text-navy-foreground"
+              >
+                <Link to="/about">Discover our school</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-card">
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="text-center">
+              <dd className="font-display text-4xl font-semibold text-primary dark:text-gold">
+                <Counter value={s.value} suffix={s.suffix} />
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Welcome</p>
+          <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">A school that feels like a second home</h2>
+          <p className="mt-4 text-muted-foreground">
+            At {SCHOOL.name} we combine strong academics with good character. Small classes, dedicated
+            teachers and modern facilities help every student grow in confidence, curiosity and
+            kindness.
+          </p>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            {HIGHLIGHTS.map((h) => (
+              <div key={h.title} className="rounded-xl border border-border bg-card p-5 transition-transform hover:-translate-y-1 hover:shadow-elegant">
+                <h.icon className="size-6 text-gold" />
+                <h3 className="mt-3 text-base font-semibold">{h.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{h.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="relative">
+          <img
+            src={IMAGES.classroom}
+            alt="A teacher with students in a bright classroom"
+            loading="lazy"
+            className="aspect-4/3 w-full rounded-2xl object-cover shadow-elegant"
+          />
+          <img
+            src={IMAGES.library}
+            alt="Students reading in the school library"
+            loading="lazy"
+            className="absolute -bottom-8 -left-4 hidden aspect-4/3 w-1/2 rounded-2xl border-4 border-background object-cover shadow-elegant sm:block"
+          />
+        </div>
+      </section>
+
+      <section className="bg-secondary/60">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Notice board</p>
+              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Latest announcements</h2>
+            </div>
+            <Button asChild variant="outline">
+              <Link to="/notices">View all notices</Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <NoticeList notices={notices} />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="overflow-hidden rounded-3xl bg-gradient-navy px-6 py-14 text-center text-navy-foreground shadow-elegant sm:px-12">
+          <h2 className="text-3xl font-semibold sm:text-4xl">Admissions are open</h2>
+          <p className="mx-auto mt-3 max-w-xl text-navy-foreground/75">
+            Fill in the short online form and our office will get in touch with you.
+          </p>
+          <Button asChild size="lg" className="mt-7 bg-gradient-gold text-gold-foreground hover:opacity-90">
+            <Link to="/admissions">Start online admission</Link>
+          </Button>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}
